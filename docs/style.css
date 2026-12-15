@@ -20,8 +20,10 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 #amount{font-size:34px;padding:6px 12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chips button{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:18px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;user-select:none;-webkit-user-select:none}
+.pad button{font:inherit;font-size:24px;font-weight:600;min-height:54px;border:0;border-radius:10px;background:var(--field);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pad button:active{background:var(--line)}
+.pad .k000{color:var(--acc)}
 button.primary{width:100%;margin-top:18px;min-height:52px;font:inherit;font-weight:600;font-size:17px;background:var(--brand);color:#fff;border:0;border-radius:8px;cursor:pointer}
 button.primary:disabled{opacity:.5}
 button.ghost{font:inherit;min-height:44px;width:100%;margin-top:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;cursor:pointer}

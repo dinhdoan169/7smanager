@@ -43,12 +43,27 @@
     const d = digits(e.target.value);
     e.target.value = d ? Number(d).toLocaleString('vi-VN') : '';
   });
-  $('chips').innerHTML = [10000, 50000, 100000, 500000, 1000000]
-    .map(v => `<button type="button" data-v="${v}">+${v.toLocaleString('vi-VN')}</button>`).join('');
-  $('chips').addEventListener('click', e => {
-    const v = e.target.dataset.v; if (!v) return;
-    $('amount').value = ((Number(digits($('amount').value)) || 0) + Number(v)).toLocaleString('vi-VN');
-  });
+  // Bàn phím số riêng (có nút 000) trên điện thoại; máy tính dùng bàn phím thường.
+  const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  const setAmount = d => {
+    d = d.replace(/^0+/, '').slice(0, 12);
+    $('amount').value = d ? Number(d).toLocaleString('vi-VN') : '';
+  };
+  if (touch) {
+    $('amount').setAttribute('inputmode', 'none');
+    $('amount').setAttribute('readonly', '');
+    $('amount').addEventListener('focus', () => { $('pad').hidden = false; });
+    $('amount').addEventListener('click', () => { $('pad').hidden = false; });
+    $('desc').addEventListener('focus', () => { $('pad').hidden = true; });
+    $('pad').addEventListener('pointerdown', e => e.preventDefault()); // giữ con trỏ ở ô số tiền
+    $('pad').addEventListener('click', e => {
+      const k = e.target.dataset.k; if (!k) return;
+      const cur = digits($('amount').value);
+      setAmount(k === 'back' ? cur.slice(0, -1) : cur + k);
+      if (navigator.vibrate) navigator.vibrate(8);
+    });
+    $('pad').hidden = false;
+  }
 
   function msg(t, c) { $('msg').textContent = t; $('msg').className = 'msg ' + (c || ''); }
 
@@ -94,7 +109,7 @@
     const data = {
       id: newId(), date: localDate(new Date()), category: 'Khác', description: $('desc').value.trim(), amount
     };
-    const done = () => { $('amount').value = ''; $('desc').value = ''; $('amount').focus(); };
+    const done = () => { $('amount').value = ''; $('desc').value = ''; if (touch) { $('desc').blur(); $('pad').hidden = false; } else $('amount').focus(); };
 
     if (!navigator.onLine) {
       store.set('queue', [...queue(), data]); renderQueue(); done();
