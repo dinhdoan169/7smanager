@@ -16,7 +16,7 @@
     set(k, v) { try { localStorage.setItem('7s_' + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }
   };
 
-  let cfg = store.get('cfg', { url: '', key: '' });
+  let cfg = store.get('cfg', { url: '' });
 
   /* ---------- API ---------- */
   class NetErr extends Error {}
@@ -27,7 +27,7 @@
       res = await fetch(cfg.url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ key: cfg.key, action, ...payload }),
+        body: JSON.stringify({ action, ...payload }),
         redirect: 'follow'
       });
     } catch (e) { throw new NetErr('Không có mạng hoặc không gọi được máy chủ.'); }
@@ -189,17 +189,17 @@
   function showSetup(on) {
     $('setup').hidden = !on; $('app').hidden = on;
     $('cancelSetup').hidden = !cfg.url;
-    if (on) { $('apiUrl').value = cfg.url; $('apiKey').value = cfg.key; $('setupMsg').textContent = ''; $('apiUrl').focus(); }
+    if (on) { $('apiUrl').value = cfg.url; $('setupMsg').textContent = ''; $('apiUrl').focus(); }
   }
   $('openSettings').addEventListener('click', () => showSetup($('setup').hidden));
   $('cancelSetup').addEventListener('click', () => showSetup(false));
   $('setupForm').addEventListener('submit', async e => {
     e.preventDefault();
-    const url = $('apiUrl').value.trim(), key = $('apiKey').value;
+    const url = $('apiUrl').value.trim();
     if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) {
       $('setupMsg').className = 'msg err'; $('setupMsg').textContent = 'URL phải là địa chỉ script.google.com…/exec'; return;
     }
-    const old = cfg; cfg = { url, key };
+    const old = cfg; cfg = { url };
     $('setupMsg').className = 'msg'; $('setupMsg').textContent = 'Đang kiểm tra…';
     try {
       const j = await api('config');

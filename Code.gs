@@ -15,12 +15,6 @@ const CATEGORIES = [
 ];
 const PAYMENT_METHODS = ['Tiền mặt', 'Chuyển khoản', 'Thẻ', 'Ví điện tử'];
 
-/**
- * Mã PIN dùng cho app PWA (GitHub Pages). BẮT BUỘC đổi thành mã riêng của bạn
- * trước khi triển khai. Để trống = tắt API cho PWA.
- */
-const API_KEY = '';
-
 /* ---------------- API JSON cho PWA ---------------- */
 
 function json_(obj) {
@@ -30,8 +24,6 @@ function json_(obj) {
 
 function api_(p) {
   try {
-    if (!API_KEY) throw new Error('Chưa đặt API_KEY trong Code.gs.');
-    if (String(p.key || '') !== API_KEY) throw new Error('Sai mã PIN.');
     switch (p.action) {
       case 'config': return json_({ ok: true, data: getConfig() });
       case 'list':   return json_({ ok: true, data: getExpenses(p.month) });
@@ -46,7 +38,7 @@ function api_(p) {
   }
 }
 
-/** POST body: JSON {key, action, data|items|id|month} (gửi dạng text/plain để tránh CORS preflight). */
+/** POST body: JSON {action, data|items|id|month} (gửi dạng text/plain để tránh CORS preflight). */
 function doPost(e) {
   let p = {};
   try { p = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'Dữ liệu không hợp lệ.' }); }

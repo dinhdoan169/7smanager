@@ -27,12 +27,10 @@
 <main class="wrap">
   <section id="setup" hidden>
     <h2>Kết nối Google Sheet</h2>
-    <p class="note">Dán URL ứng dụng web Apps Script (kết thúc bằng <code>/exec</code>) và mã PIN bạn đặt trong <code>Code.gs</code>. Xem hướng dẫn trong README.</p>
+    <p class="note">Dán URL ứng dụng web Apps Script (kết thúc bằng <code>/exec</code>). Chỉ cần nhập một lần, app sẽ nhớ trên máy này. Xem hướng dẫn trong README.</p>
     <form id="setupForm">
       <label for="apiUrl">URL Apps Script</label>
       <input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" required>
-      <label for="apiKey">Mã PIN</label>
-      <input id="apiKey" type="password" autocomplete="off" required>
       <button class="primary" type="submit">Kết nối</button>
       <button class="ghost" type="button" id="cancelSetup">Huỷ</button>
       <div class="msg" id="setupMsg" role="status"></div>
