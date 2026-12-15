@@ -12,7 +12,7 @@ Có 2 phần:
 
 ## Tính năng
 - Nhập khoản chi: **số tiền** (bàn phím số riêng có nút 000), **danh mục** (bấm chọn) và **nội dung**. Ngày tự lấy hôm nay.
-- Tổng chi theo tháng và theo danh mục; danh sách khoản chi; xoá khoản nhập nhầm.
+- **Chi tiêu hôm nay**: tổng, tổng theo danh mục và danh sách các khoản ghi trong ngày; xoá khoản nhập nhầm.
 - **Ngoại tuyến**: mất mạng vẫn nhập được, app lưu tạm và tự gửi khi có mạng lại (không bị trùng).
 
 ## Cấu trúc Sheet (Sheet1)

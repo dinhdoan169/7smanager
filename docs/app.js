@@ -51,7 +51,6 @@
   });
 
   const today = localDate(new Date());
-  $('month').value = today.slice(0, 7);
 
   $('amount').addEventListener('input', e => {
     const d = digits(e.target.value);
@@ -134,7 +133,6 @@
     try {
       await api('add', { data });
       msg(`Đã lưu ${vnd(amount)} — ${data.description}`, 'ok'); done();
-      $('month').value = data.date.slice(0, 7);
       load();
     } catch (err) {
       if (err instanceof NetErr) {
@@ -146,31 +144,37 @@
   });
 
   /* ---------- Danh sách ---------- */
-  function render(r, mo) {
-    $('total').textContent = vnd(r.total);
-    const by = Object.entries(r.byCategory || {}).sort((a, b) => b[1] - a[1]);
-    const max = by.length ? by[0][1] : 1;
-    $('byCat').innerHTML = by.map(([k, v]) =>
+  const todayStr = () => localDate(new Date());
+  function render(r) {
+    const day = todayStr(), [y, m, d] = day.split('-');
+    $('todayLabel').textContent = `${d}/${m}/${y}`;
+    const items = (r.items || []).filter(it => String(it.date) === day);
+    const by = {};
+    let total = 0;
+    items.forEach(it => { total += it.amount; by[it.category] = (by[it.category] || 0) + it.amount; });
+    $('total').textContent = vnd(total);
+    const cats = Object.entries(by).sort((a, b) => b[1] - a[1]);
+    const max = cats.length ? cats[0][1] : 1;
+    $('byCat').innerHTML = cats.map(([k, v]) =>
       `<div class="cat"><div><span>${esc(k)}</span><b>${vnd(v)}</b></div><i style="width:${Math.max(2, v / max * 100)}%"></i></div>`).join('');
-    $('list').innerHTML = r.items.length ? r.items.map(it => {
-      const [y, m, d] = String(it.date).split('-');
-      return `<div class="item"><div><b>${esc(it.description)}</b><small>${esc(d)}/${esc(m)}/${esc(y)} · ${esc(it.category)}</small></div>
-        <div class="r"><b>${vnd(it.amount)}</b><button class="del" data-id="${esc(it.id)}" data-label="${esc(it.description + ' — ' + vnd(it.amount))}">Xoá</button></div></div>`;
-    }).join('') : `<div class="empty">Chưa có khoản chi nào trong tháng ${esc(mo.slice(5))}/${esc(mo.slice(0, 4))}.</div>`;
+    $('list').innerHTML = items.length ? items.map(it =>
+      `<div class="item"><div><b>${esc(it.description)}</b><small>${esc(it.category)}</small></div>
+        <div class="r"><b>${vnd(it.amount)}</b><button class="del" data-id="${esc(it.id)}" data-label="${esc(it.description + ' — ' + vnd(it.amount))}">Xoá</button></div></div>`
+    ).join('') : '<div class="empty">Hôm nay chưa ghi khoản chi nào.</div>';
   }
 
   let loadSeq = 0;
   async function load() {
-    const mo = $('month').value, seq = ++loadSeq;
+    const mo = todayStr().slice(0, 7), seq = ++loadSeq;
     const cached = store.get('list_' + mo, null);
-    if (cached) { render(cached.data, mo); $('fresh').textContent = 'Dữ liệu lúc ' + new Date(cached.at).toLocaleString('vi-VN'); }
-    else { $('list').innerHTML = '<div class="empty">Đang tải…</div>'; $('total').textContent = '–'; }
+    if (cached) { render(cached.data); $('fresh').textContent = 'Dữ liệu lúc ' + new Date(cached.at).toLocaleString('vi-VN'); }
+    else { render({ items: [] }); $('list').innerHTML = '<div class="empty">Đang tải…</div>'; $('total').textContent = '–'; }
     if (!cfg.url) { $('list').innerHTML = '<div class="empty">Chưa kết nối Google Sheet — bấm ⚙ để cài đặt.</div>'; return; }
     try {
       const j = await api('list', { month: mo });
       if (seq !== loadSeq) return;
       store.set('list_' + mo, { at: Date.now(), data: j.data });
-      render(j.data, mo);
+      render(j.data);
       $('fresh').textContent = 'Cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN');
     } catch (err) {
       if (seq !== loadSeq) return;
@@ -178,7 +182,8 @@
       else $('list').innerHTML = `<div class="empty" style="color:var(--err)">${esc(err.message)}</div>`;
     }
   }
-  $('month').addEventListener('change', load);
+  // Mở lại app sau nửa đêm thì tự chuyển sang ngày mới
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
   $('reload').addEventListener('click', () => { syncQueue(); load(); });
 
   /* ---------- Xoá ---------- */
