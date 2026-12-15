@@ -36,6 +36,20 @@
   }
 
   /* ---------- Form ---------- */
+  const CATEGORIES = ['Giá vốn hàng bán', 'Mặt bằng', 'Nhân sự', 'Điện nước và tiện ích', 'Marketing và truyền thông',
+    'Bán hàng', 'Đóng gói và vận chuyển', 'Công nghệ và quản lý', 'Cơ sở vật chất và trang thiết bị', 'Hành chính và chi phí khác'];
+  let category = '';
+  const renderCats = () => {
+    $('cats').innerHTML = CATEGORIES.map(c =>
+      `<button type="button" role="radio" aria-checked="${c === category}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  };
+  renderCats();
+  $('cats').addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  $('cats').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    category = b.dataset.c; renderCats();
+  });
+
   const today = localDate(new Date());
   $('month').value = today.slice(0, 7);
 
@@ -104,12 +118,13 @@
     e.preventDefault();
     const amount = Number(digits($('amount').value));
     if (!amount) return msg('Vui lòng nhập số tiền.', 'err');
+    if (!category) return msg('Vui lòng chọn danh mục.', 'err');
     if (!$('desc').value.trim()) return msg('Vui lòng nhập nội dung.', 'err');
     if (!cfg.url) { showSetup(true); return; }
     const data = {
-      id: newId(), date: localDate(new Date()), category: 'Khác', description: $('desc').value.trim(), amount
+      id: newId(), date: localDate(new Date()), category, description: $('desc').value.trim(), amount
     };
-    const done = () => { $('amount').value = ''; $('desc').value = ''; if (touch) { $('desc').blur(); $('pad').hidden = false; } else $('amount').focus(); };
+    const done = () => { $('amount').value = ''; $('desc').value = ''; category = ''; renderCats(); if (touch) { $('desc').blur(); $('pad').hidden = false; } else $('amount').focus(); };
 
     if (!navigator.onLine) {
       store.set('queue', [...queue(), data]); renderQueue(); done();
@@ -133,9 +148,13 @@
   /* ---------- Danh sách ---------- */
   function render(r, mo) {
     $('total').textContent = vnd(r.total);
+    const by = Object.entries(r.byCategory || {}).sort((a, b) => b[1] - a[1]);
+    const max = by.length ? by[0][1] : 1;
+    $('byCat').innerHTML = by.map(([k, v]) =>
+      `<div class="cat"><div><span>${esc(k)}</span><b>${vnd(v)}</b></div><i style="width:${Math.max(2, v / max * 100)}%"></i></div>`).join('');
     $('list').innerHTML = r.items.length ? r.items.map(it => {
       const [y, m, d] = String(it.date).split('-');
-      return `<div class="item"><div><b>${esc(it.description)}</b><small>${esc(d)}/${esc(m)}/${esc(y)}</small></div>
+      return `<div class="item"><div><b>${esc(it.description)}</b><small>${esc(d)}/${esc(m)}/${esc(y)} · ${esc(it.category)}</small></div>
         <div class="r"><b>${vnd(it.amount)}</b><button class="del" data-id="${esc(it.id)}" data-label="${esc(it.description + ' — ' + vnd(it.amount))}">Xoá</button></div></div>`;
     }).join('') : `<div class="empty">Chưa có khoản chi nào trong tháng ${esc(mo.slice(5))}/${esc(mo.slice(0, 4))}.</div>`;
   }

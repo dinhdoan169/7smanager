@@ -11,8 +11,8 @@ Có 2 phần:
 | `Code.gs` | **Google Apps Script**: máy chủ (API) để app ghi vào Sheet |
 
 ## Tính năng
-- Nhập khoản chi chỉ với 2 trường: **số tiền** (bàn phím số riêng có nút 000) và **nội dung**. Ngày tự lấy hôm nay.
-- Tổng chi theo tháng; danh sách khoản chi; xoá khoản nhập nhầm.
+- Nhập khoản chi: **số tiền** (bàn phím số riêng có nút 000), **danh mục** (bấm chọn) và **nội dung**. Ngày tự lấy hôm nay.
+- Tổng chi theo tháng và theo danh mục; danh sách khoản chi; xoá khoản nhập nhầm.
 - **Ngoại tuyến**: mất mạng vẫn nhập được, app lưu tạm và tự gửi khi có mạng lại (không bị trùng).
 
 ## Cấu trúc Sheet (Sheet1)
@@ -41,7 +41,7 @@ Có 2 phần:
 > Giữ kín URL Apps Script: ai có URL đó đều ghi/xoá được dữ liệu.
 
 ## Tuỳ chỉnh
-Sửa `CATEGORIES` và `PAYMENT_METHODS` ở đầu `Code.gs` — app PWA tự cập nhật danh sách khi kết nối.
+Danh mục nằm ở `CATEGORIES` đầu file `docs/app.js`.
 
 ## Chạy thử trên máy
 ```bash

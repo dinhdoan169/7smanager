@@ -51,6 +51,8 @@
           <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
           <button type="button" data-k="000" class="k000">000</button><button type="button" data-k="0">0</button><button type="button" data-k="back" aria-label="Xoá một số">⌫</button>
         </div>
+        <label id="catLabel">Danh mục</label>
+        <div class="cats" id="cats" role="radiogroup" aria-labelledby="catLabel"></div>
         <label for="desc">Nội dung</label>
         <input id="desc" placeholder="VD: Nhập 20 thùng nước suối" required>
         <button class="primary" id="save" type="submit">Lưu chi phí</button>
@@ -62,6 +64,7 @@
     <section>
       <div class="head"><h2>Tổng chi tháng</h2><input type="month" id="month" aria-label="Chọn tháng"></div>
       <div class="big" id="total">–</div>
+      <div id="byCat"></div>
       <div class="head"><h2>Các khoản</h2><button class="ghost small" id="reload" type="button">Tải lại</button></div>
       <div id="list"><div class="empty">Đang tải…</div></div>
       <p class="note" id="fresh"></p>

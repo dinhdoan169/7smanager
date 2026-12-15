@@ -9,9 +9,9 @@ const HEADERS = ['Mã', 'Ngày', 'Danh mục', 'Nội dung', 'Số tiền', 'Tha
 const TZ = 'Asia/Ho_Chi_Minh';
 
 const CATEGORIES = [
-  'Nhập hàng', 'Tiền thuê mặt bằng', 'Lương nhân viên', 'Điện', 'Nước', 'Internet / Điện thoại',
-  'Vận chuyển', 'Quảng cáo / Marketing', 'Sửa chữa / Bảo trì', 'Văn phòng phẩm',
-  'Thuế / Phí', 'Ăn uống', 'Khác'
+  'Giá vốn hàng bán', 'Mặt bằng', 'Nhân sự', 'Điện nước và tiện ích', 'Marketing và truyền thông',
+  'Bán hàng', 'Đóng gói và vận chuyển', 'Công nghệ và quản lý', 'Cơ sở vật chất và trang thiết bị',
+  'Hành chính và chi phí khác'
 ];
 const PAYMENT_METHODS = ['Tiền mặt', 'Chuyển khoản', 'Thẻ', 'Ví điện tử'];
 
@@ -69,7 +69,7 @@ function getConfig() {
 function addExpense(data) {
   const amount = Number(String(data.amount).replace(/[^\d]/g, ''));
   if (!data.date) data.date = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
-  if (!data.category) data.category = 'Khác';
+  if (!data.category) data.category = 'Hành chính và chi phí khác';
   if (!data.description || !String(data.description).trim()) throw new Error('Vui lòng nhập nội dung.');
   if (!amount || amount <= 0) throw new Error('Số tiền không hợp lệ.');
 

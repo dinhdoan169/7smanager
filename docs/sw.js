@@ -1,5 +1,5 @@
 // Service worker: lưu sẵn giao diện để mở được khi không có mạng.
-const CACHE = 'chiphi7s-v7';
+const CACHE = 'chiphi7s-v8';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'icons/favicon-32.png', 'icons/logo-white.png'];
