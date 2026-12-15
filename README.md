@@ -11,8 +11,8 @@ Có 2 phần:
 | `Code.gs` | **Google Apps Script**: máy chủ (API) để app ghi vào Sheet |
 
 ## Tính năng
-- Nhập khoản chi: số tiền (tự định dạng, nút cộng nhanh), nội dung, ngày, danh mục, thanh toán, người nhập, ghi chú.
-- Tổng chi theo tháng và theo từng danh mục; danh sách khoản chi; xoá khoản nhập nhầm.
+- Nhập khoản chi chỉ với 2 trường: **số tiền** (tự định dạng, nút cộng nhanh) và **nội dung**. Ngày tự lấy hôm nay.
+- Tổng chi theo tháng; danh sách khoản chi; xoá khoản nhập nhầm.
 - **Ngoại tuyến**: mất mạng vẫn nhập được, app lưu tạm và tự gửi khi có mạng lại (không bị trùng).
 
 ## Cấu trúc Sheet (Sheet1)

@@ -48,16 +48,6 @@
         <div class="chips" id="chips"></div>
         <label for="desc">Nội dung</label>
         <input id="desc" placeholder="VD: Nhập 20 thùng nước suối" required>
-        <div class="two">
-          <div><label for="date">Ngày</label><input type="date" id="date" required></div>
-          <div><label for="cat">Danh mục</label><select id="cat" required></select></div>
-        </div>
-        <div class="two">
-          <div><label for="pay">Thanh toán</label><select id="pay"></select></div>
-          <div><label for="who">Người nhập</label><input id="who" placeholder="Tên"></div>
-        </div>
-        <label for="note">Ghi chú</label>
-        <input id="note" placeholder="Không bắt buộc">
         <button class="primary" id="save" type="submit">Lưu chi phí</button>
         <div class="msg" id="msg" role="status"></div>
         <div class="queue" id="queue" hidden></div>
@@ -67,7 +57,6 @@
     <section>
       <div class="head"><h2>Tổng chi tháng</h2><input type="month" id="month" aria-label="Chọn tháng"></div>
       <div class="big" id="total">–</div>
-      <div id="cats"></div>
       <div class="head"><h2>Các khoản</h2><button class="ghost small" id="reload" type="button">Tải lại</button></div>
       <div id="list"><div class="empty">Đang tải…</div></div>
       <p class="note" id="fresh"></p>

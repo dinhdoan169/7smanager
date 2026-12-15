@@ -68,8 +68,8 @@ function getConfig() {
 /** Thêm một khoản chi. data = {date:'yyyy-MM-dd', category, description, amount, payment, enteredBy, note} */
 function addExpense(data) {
   const amount = Number(String(data.amount).replace(/[^\d]/g, ''));
-  if (!data.date) throw new Error('Vui lòng chọn ngày.');
-  if (!data.category) throw new Error('Vui lòng chọn danh mục.');
+  if (!data.date) data.date = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  if (!data.category) data.category = 'Khác';
   if (!data.description || !String(data.description).trim()) throw new Error('Vui lòng nhập nội dung.');
   if (!amount || amount <= 0) throw new Error('Số tiền không hợp lệ.');
 

@@ -1,9 +1,5 @@
 'use strict';
 {
-  const DEFAULT_CATS = ['Nhập hàng', 'Tiền thuê mặt bằng', 'Lương nhân viên', 'Điện', 'Nước', 'Internet / Điện thoại',
-    'Vận chuyển', 'Quảng cáo / Marketing', 'Sửa chữa / Bảo trì', 'Văn phòng phẩm', 'Thuế / Phí', 'Ăn uống', 'Khác'];
-  const DEFAULT_PAYS = ['Tiền mặt', 'Chuyển khoản', 'Thẻ', 'Ví điện tử'];
-
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const vnd = n => Number(n || 0).toLocaleString('vi-VN') + ' đ';
@@ -40,22 +36,8 @@
   }
 
   /* ---------- Form ---------- */
-  function fillSelect(el, items, placeholder) {
-    el.innerHTML = (placeholder ? `<option value="">${esc(placeholder)}</option>` : '') + items.map(c => `<option>${esc(c)}</option>`).join('');
-  }
-  function setOptions(o) {
-    const cat = $('cat').value, pay = $('pay').value;
-    fillSelect($('cat'), o.categories, 'Chọn danh mục');
-    fillSelect($('pay'), o.paymentMethods);
-    if (cat) $('cat').value = cat;
-    if (pay) $('pay').value = pay;
-  }
-  setOptions(store.get('options', { categories: DEFAULT_CATS, paymentMethods: DEFAULT_PAYS }));
-
   const today = localDate(new Date());
-  $('date').value = today;
   $('month').value = today.slice(0, 7);
-  $('who').value = store.get('who', '');
 
   $('amount').addEventListener('input', e => {
     const d = digits(e.target.value);
@@ -108,14 +90,11 @@
     const amount = Number(digits($('amount').value));
     if (!amount) return msg('Vui lòng nhập số tiền.', 'err');
     if (!$('desc').value.trim()) return msg('Vui lòng nhập nội dung.', 'err');
-    if (!$('cat').value) return msg('Vui lòng chọn danh mục.', 'err');
     if (!cfg.url) { showSetup(true); return; }
     const data = {
-      id: newId(), date: $('date').value, category: $('cat').value, description: $('desc').value.trim(),
-      amount, payment: $('pay').value, enteredBy: $('who').value.trim(), note: $('note').value.trim()
+      id: newId(), date: localDate(new Date()), category: 'Khác', description: $('desc').value.trim(), amount
     };
-    store.set('who', data.enteredBy);
-    const done = () => { $('amount').value = ''; $('desc').value = ''; $('note').value = ''; $('amount').focus(); };
+    const done = () => { $('amount').value = ''; $('desc').value = ''; $('amount').focus(); };
 
     if (!navigator.onLine) {
       store.set('queue', [...queue(), data]); renderQueue(); done();
@@ -139,13 +118,9 @@
   /* ---------- Danh sách ---------- */
   function render(r, mo) {
     $('total').textContent = vnd(r.total);
-    const cats = Object.entries(r.byCategory || {}).sort((a, b) => b[1] - a[1]);
-    const max = cats.length ? cats[0][1] : 1;
-    $('cats').innerHTML = cats.map(([k, v]) =>
-      `<div class="cat"><div><span>${esc(k)}</span><b>${vnd(v)}</b></div><i style="width:${Math.max(2, v / max * 100)}%"></i></div>`).join('');
     $('list').innerHTML = r.items.length ? r.items.map(it => {
       const [y, m, d] = String(it.date).split('-');
-      return `<div class="item"><div><b>${esc(it.description)}</b><small>${esc(d)}/${esc(m)}/${esc(y)} · ${esc(it.category)} · ${esc(it.payment)}${it.enteredBy ? ' · ' + esc(it.enteredBy) : ''}${it.note ? ' · ' + esc(it.note) : ''}</small></div>
+      return `<div class="item"><div><b>${esc(it.description)}</b><small>${esc(d)}/${esc(m)}/${esc(y)}</small></div>
         <div class="r"><b>${vnd(it.amount)}</b><button class="del" data-id="${esc(it.id)}" data-label="${esc(it.description + ' — ' + vnd(it.amount))}">Xoá</button></div></div>`;
     }).join('') : `<div class="empty">Chưa có khoản chi nào trong tháng ${esc(mo.slice(5))}/${esc(mo.slice(0, 4))}.</div>`;
   }
@@ -155,7 +130,7 @@
     const mo = $('month').value, seq = ++loadSeq;
     const cached = store.get('list_' + mo, null);
     if (cached) { render(cached.data, mo); $('fresh').textContent = 'Dữ liệu lúc ' + new Date(cached.at).toLocaleString('vi-VN'); }
-    else { $('list').innerHTML = '<div class="empty">Đang tải…</div>'; $('cats').innerHTML = ''; $('total').textContent = '–'; }
+    else { $('list').innerHTML = '<div class="empty">Đang tải…</div>'; $('total').textContent = '–'; }
     if (!cfg.url) { $('list').innerHTML = '<div class="empty">Chưa kết nối Google Sheet — bấm ⚙ để cài đặt.</div>'; return; }
     try {
       const j = await api('list', { month: mo });
@@ -205,7 +180,7 @@
     $('setupMsg').className = 'msg'; $('setupMsg').textContent = 'Đang kiểm tra…';
     try {
       const j = await api('config');
-      store.set('cfg', cfg); store.set('options', j.data); setOptions(j.data);
+      store.set('cfg', cfg);
       showSetup(false); msg('Đã kết nối Google Sheet.', 'ok'); syncQueue(); load();
     } catch (err) {
       cfg = old; $('setupMsg').className = 'msg err'; $('setupMsg').textContent = err.message;
@@ -222,6 +197,5 @@
   if (!cfg.url) showSetup(true);
   else {
     load();
-    api('config').then(j => { store.set('options', j.data); setOptions(j.data); }).catch(() => {});
   }
 }
