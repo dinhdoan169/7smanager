@@ -36,8 +36,7 @@
   }
 
   /* ---------- Form ---------- */
-  const CATEGORIES = ['Giá vốn hàng bán', 'Mặt bằng', 'Nhân sự', 'Điện nước và tiện ích', 'Marketing và truyền thông',
-    'Bán hàng', 'Đóng gói và vận chuyển', 'Công nghệ và quản lý', 'Cơ sở vật chất và trang thiết bị', 'Hành chính và chi phí khác'];
+  const CATEGORIES = ['Giá vốn', 'Mặt bằng', 'Nhân sự', 'Vận hành', 'MKT', 'Bán hàng', 'Ship', 'Quản lý', 'CSVC', 'Khác'];
   let category = '';
   const renderCats = () => {
     $('cats').innerHTML = CATEGORIES.map(c =>

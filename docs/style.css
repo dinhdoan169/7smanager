@@ -53,7 +53,7 @@ code{overflow-wrap:anywhere}
 .dlg>div{background:var(--bg);border-radius:12px;padding:20px;max-width:360px;width:100%}
 .dlg p{margin-top:0}
 [hidden]{display:none!important}
-.cats{display:flex;flex-wrap:wrap;gap:8px}
-.cats button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{font:inherit;font-size:14px;line-height:1.2;min-height:38px;padding:4px 11px;border-radius:19px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:center;white-space:nowrap}
 .cats button[aria-checked=true]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 #byCat{margin-bottom:22px}
