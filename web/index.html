@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi phí cửa hàng 7S</title>
+<meta name="claude:search" content="Ứng dụng nhập chi phí cho chủ cửa hàng, ghi từng khoản chi vào Google Sheet. Người dùng chọn ngày, danh mục, nội dung, số tiền và hình thức thanh toán, rồi xem tổng chi theo tháng, theo danh mục và danh sách các khoản. Giao diện trắng đen với điểm nhấn đỏ cam, tối ưu cho điện thoại. Còn gọi là sổ chi tiêu, sổ quỹ, expense tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3efec);--mut:light-dark(#666,#a59c96);--line:light-dark(#e4e4e4,#2e2622);--acc:#ff4a1c;--field:light-dark(#f6f6f6,#1d1714);--err:light-dark(#b3261e,#ff8a7a);--ok:light-dark(#1b6e3a,#7fd69c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+header{background:var(--acc);color:#fff;padding:20px 16px 18px}
+header div,main{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:4px 0 0;font-size:15px;opacity:.92}
+header a{color:#fff}
+main{padding:16px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+h2{font-size:28px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#amount{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:34px;padding:6px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:18px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.save{width:100%;margin-top:18px;min-height:52px;font:inherit;font-weight:600;font-size:17px;background:var(--ink);color:var(--bg);border:0;border-radius:8px;cursor:pointer}
+.save:disabled{opacity:.5}
+.msg{min-height:24px;margin-top:10px;font-size:15px}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.head input{width:auto}
+.big{font-size:clamp(40px,8vw,56px);color:var(--acc);margin:4px 0 14px}
+.bar{margin:8px 0}
+.bar div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.bar i{display:block;height:8px;background:var(--acc);border-radius:4px;margin-top:3px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item b{display:block;font-weight:600}
+.item small{color:var(--mut);font-size:13px}
+.item .r{text-align:right;white-space:nowrap}
+.del{font:inherit;font-size:13px;background:none;border:0;color:var(--mut);cursor:pointer;min-height:32px;padding:0}
+.del:hover{color:var(--err)}
+.empty{color:var(--mut);padding:12px 0}
+.note{font-size:13px;color:var(--mut)}
+#dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:center;justify-content:center;padding:16px}
+#dlg>div{background:var(--bg);border-radius:12px;padding:20px;max-width:360px;width:100%}
+#dlg .two button{min-height:44px;font:inherit;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+#dlg .two button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Chi phí cửa hàng 7S</h1>
+  <p>Mỗi khoản lưu thẳng vào <a href="https://docs.google.com/spreadsheets/d/1GO98trleaxFv5QMxmBMrMg3IQFa9qsfMMkV7LQba_IM/edit">Google Sheet</a>.</p>
+</div></header>
+<main>
+  <section>
+    <h2>Thêm khoản chi</h2>
+    <form id="f" autocomplete="off">
+      <label for="amount">Số tiền (đ)</label>
+      <input id="amount" inputmode="numeric" placeholder="0" required>
+      <div class="chips" id="chips"></div>
+      <label for="desc">Nội dung</label>
+      <input id="desc" placeholder="VD: Nhập 20 thùng nước suối" required>
+      <div class="two">
+        <div><label for="date">Ngày</label><input type="date" id="date" required></div>
+        <div><label for="cat">Danh mục</label><select id="cat" required></select></div>
+      </div>
+      <div class="two">
+        <div><label for="pay">Thanh toán</label><select id="pay"></select></div>
+        <div><label for="who">Người nhập</label><input id="who" placeholder="Tên"></div>
+      </div>
+      <label for="note">Ghi chú</label>
+      <input id="note" placeholder="Không bắt buộc">
+      <button class="save" id="save" type="submit">Lưu chi phí</button>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </section>
+  <section>
+    <div class="head"><h2>Tổng chi tháng</h2><input type="month" id="month" aria-label="Chọn tháng"></div>
+    <div class="big" id="total">…</div>
+    <div id="cats"></div>
+    <h2 style="margin-top:22px">Các khoản</h2>
+    <div id="list"><div class="empty">Đang kết nối Google Sheets…</div></div>
+    <p class="note" id="fresh"></p>
+  </section>
+</main>
+<div id="dlg" role="dialog" aria-modal="true"><div>
+  <p id="dlgText" style="margin-top:0">Xoá khoản chi này?</p>
+  <div class="two"><button type="button" id="no">Huỷ</button><button type="button" class="go" id="yes">Xoá</button></div>
+</div></div>
+<script>
+{
+const SID='1GO98trleaxFv5QMxmBMrMg3IQFa9qsfMMkV7LQba_IM', SRV='Google Sheets', TAB='Sheet1';
+const CATS=['Nhập hàng','Tiền thuê mặt bằng','Lương nhân viên','Điện','Nước','Internet / Điện thoại','Vận chuyển','Quảng cáo / Marketing','Sửa chữa / Bảo trì','Văn phòng phẩm','Thuế / Phí','Ăn uống','Khác'];
+const PAYS=['Tiền mặt','Chuyển khoản','Thẻ','Ví điện tử'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>Number(n||0).toLocaleString('vi-VN')+' đ';
+const p2=n=>String(n).padStart(2,'0');
+const now=new Date();
+const today=`${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`;
+let mcp=null, rows=[];
+
+$('cat').innerHTML='<option value="">Chọn danh mục</option>'+CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+$('pay').innerHTML=PAYS.map(c=>`<option>${esc(c)}</option>`).join('');
+$('date').value=today; $('month').value=today.slice(0,7);
+try{$('who').value=localStorage.getItem('7s_who')||''}catch(e){}
+
+const digits=v=>v.replace(/\D/g,'');
+$('amount').addEventListener('input',e=>{const d=digits(e.target.value);e.target.value=d?Number(d).toLocaleString('vi-VN'):''});
+$('chips').innerHTML=[10000,50000,100000,500000,1000000].map(v=>`<button type="button" data-v="${v}">+${v.toLocaleString('vi-VN')}</button>`).join('');
+$('chips').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;$('amount').value=((Number(digits($('amount').value))||0)+Number(v)).toLocaleString('vi-VN')});
+
+function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+function errText(e){
+  switch(e&&e.code){
+    case 'needs_reauth':return 'Kết nối Google Sheets đã hết hạn — kết nối lại trong claude.ai Settings → Connectors.';
+    case 'server_not_connected':return 'Google Sheets chưa được kết nối — kiểm tra claude.ai Settings → Connectors.';
+    case 'selection_required':return 'Bạn có nhiều kết nối Google Sheets — hãy chọn một trong hộp thoại của Claude.';
+    case 'not_in_manifest':case 'approval_required':return 'Trang chưa được cho phép dùng Google Sheets. Bấm lại để cấp quyền.';
+    case 'blocked_by_policy':return 'Công cụ Google Sheets này không dùng được ở đây.';
+    case 'server_unavailable':case 'upstream_error':return 'Google Sheets tạm thời không phản hồi. Thử lại sau giây lát.';
+    case 'tool_error':return 'Google Sheets báo lỗi: '+(e.message||'');
+    default:return 'Lỗi: '+((e&&e.message)||e);
+  }
+}
+const call=(tool,input)=>mcp.callTool(SRV,tool,input).then(r=>{const p=r.payload;return (p&&p.content&&typeof p.content==='object')?p.content:p});
+
+async function load(){
+  if(!mcp)return;
+  try{
+    const p=await call('get_values',{spreadsheetId:SID,range:`${TAB}!A2:I5000`});
+    const vals=(p&&p.values)||[];
+    rows=vals.map((v,i)=>({row:i+2,id:v[0],date:String(v[1]||''),cat:v[2]||'',desc:v[3]||'',amt:Number(String(v[4]||'').replace(/[^\d.-]/g,''))||0,pay:v[5]||'',who:v[6]||'',note:v[7]||''})).filter(r=>r.id);
+    render();
+    $('fresh').textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');
+  }catch(e){$('list').innerHTML=`<div class="empty" style="color:var(--err)">${esc(errText(e))}</div>`;$('total').textContent='–'}
+}
+function ymd(s){ // chấp nhận yyyy-mm-dd hoặc dd/mm/yyyy
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${p2(m[2])}-${p2(m[3])}`;
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return `${m[3]}-${p2(m[2])}-${p2(m[1])}`;
+  return s;
+}
+function render(){
+  const mo=$('month').value;
+  const items=rows.map(r=>({...r,d:ymd(r.date)})).filter(r=>r.d.slice(0,7)===mo).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.row-a.row);
+  const total=items.reduce((s,r)=>s+r.amt,0);
+  $('total').textContent=vnd(total);
+  const by={};items.forEach(r=>by[r.cat]=(by[r.cat]||0)+r.amt);
+  const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  const max=cats.length?cats[0][1]:1;
+  $('cats').innerHTML=cats.map(([k,v])=>`<div class="bar"><div><span>${esc(k)}</span><b>${vnd(v)}</b></div><i style="width:${Math.max(2,v/max*100)}%"></i></div>`).join('');
+  $('list').innerHTML=items.length?items.map(r=>{const[y,m,d]=r.d.split('-');return `<div class="item"><div><b>${esc(r.desc)}</b><small>${esc(d)}/${esc(m)}/${esc(y)} · ${esc(r.cat)} · ${esc(r.pay)}${r.who?' · '+esc(r.who):''}${r.note?' · '+esc(r.note):''}</small></div><div class="r"><b>${vnd(r.amt)}</b><button class="del" data-row="${r.row}" data-id="${esc(r.id)}">Xoá</button></div></div>`}).join(''):'<div class="empty">Chưa có khoản chi nào trong tháng này.</div>';
+}
+$('month').addEventListener('change',render);
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!mcp){msg('Trang chưa kết nối được Google Sheets. Hãy mở trang trên claude.ai.','err');return}
+  const amt=Number(digits($('amount').value));
+  if(!amt){msg('Vui lòng nhập số tiền.','err');return}
+  if(!$('desc').value.trim()){msg('Vui lòng nhập nội dung.','err');return}
+  if(!$('cat').value){msg('Vui lòng chọn danh mục.','err');return}
+  const t=new Date();
+  const id='CP'+String(t.getFullYear()).slice(2)+p2(t.getMonth()+1)+p2(t.getDate())+p2(t.getHours())+p2(t.getMinutes())+p2(t.getSeconds())+Math.floor(Math.random()*90+10);
+  const stamp=`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}:${p2(t.getSeconds())}`;
+  const who=$('who').value.trim();
+  const row=[id,$('date').value,$('cat').value,$('desc').value.trim(),amt,$('pay').value,who,$('note').value.trim(),stamp];
+  $('save').disabled=true;msg('Đang lưu…');
+  try{
+    await call('append_values',{spreadsheetId:SID,range:`${TAB}!A1`,values:[row]});
+    try{localStorage.setItem('7s_who',who)}catch(_){}
+    msg(`Đã lưu ${vnd(amt)} — ${row[3]}`,'ok');
+    $('amount').value='';$('desc').value='';$('note').value='';$('amount').focus();
+    $('month').value=row[1].slice(0,7);
+    load();
+  }catch(err){msg(errText(err)+(err&&(err.code==='server_unavailable'||err.code==='upstream_error')?' Kiểm tra Sheet trước khi lưu lại để tránh trùng.':''),'err')}
+  finally{$('save').disabled=false}
+});
+
+let pending=null;
+$('list').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;pending=b;$('dlg').style.display='flex';$('no').focus()});
+$('no').addEventListener('click',()=>{$('dlg').style.display='none';pending=null});
+$('yes').addEventListener('click',async()=>{
+  const b=pending;$('dlg').style.display='none';pending=null;if(!b)return;
+  b.disabled=true;b.textContent='Đang xoá…';
+  try{
+    // kiểm tra lại mã ở đúng dòng trước khi xoá
+    const p=await call('get_values',{spreadsheetId:SID,range:`${TAB}!A${b.dataset.row}`});
+    const cur=p&&p.values&&p.values[0]&&p.values[0][0];
+    if(cur!==b.dataset.id){msg('Dữ liệu đã thay đổi, đang tải lại.','err');load();return}
+    await call('batch_clear_values',{spreadsheetId:SID,ranges:[`${TAB}!A${b.dataset.row}:I${b.dataset.row}`]});
+    load();
+  }catch(err){msg(errText(err),'err');b.disabled=false;b.textContent='Xoá'}
+});
+
+window.claude&&window.claude.use('mcp').then(m=>{
+  mcp=m;
+  if(!m){$('list').innerHTML='<div class="empty">Trang này cần mở trên claude.ai (đã kết nối Google Sheets) để đọc và ghi dữ liệu.</div>';$('total').textContent='–';return}
+  load();
+}).catch(()=>{$('list').innerHTML='<div class="empty">Không kết nối được Google Sheets.</div>'});
+if(!window.claude){$('list').innerHTML='<div class="empty">Trang này cần mở trên claude.ai để đọc và ghi Google Sheet.</div>';$('total').textContent='–'}
+}
+</script>
+</body>
+</html>
