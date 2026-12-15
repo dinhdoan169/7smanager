@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --c:#0f766e; --bg:#f4f6f8; --card:#fff; --muted:#6b7280; --err:#b91c1c; --ok:#047857; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:#111827; }
+    header { background:var(--c); color:#fff; padding:14px 16px; font-size:18px; font-weight:600; }
+    main { max-width:720px; margin:0 auto; padding:12px; }
+    .card { background:var(--card); border-radius:12px; padding:16px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    h2 { font-size:16px; margin:0 0 12px; }
+    label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; padding:11px 12px; font-size:16px; border:1px solid #d1d5db; border-radius:8px; background:#fff; }
+    input:focus, select:focus, textarea:focus { outline:2px solid var(--c); border-color:transparent; }
+    .row { display:flex; gap:10px; } .row > div { flex:1; min-width:0; }
+    .amount { font-size:22px; font-weight:600; }
+    .quick { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .quick button { background:#e6f4f2; color:var(--c); border:0; border-radius:16px; padding:6px 10px; font-size:13px; cursor:pointer; }
+    .btn { width:100%; margin-top:14px; padding:13px; font-size:16px; font-weight:600; background:var(--c); color:#fff; border:0; border-radius:8px; cursor:pointer; }
+    .btn:disabled { opacity:.6; }
+    .msg { margin-top:10px; font-size:14px; min-height:18px; }
+    .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+    .total { font-size:26px; font-weight:700; color:var(--c); }
+    .cats div { display:flex; justify-content:space-between; padding:4px 0; font-size:14px; border-bottom:1px dashed #e5e7eb; }
+    .item { display:flex; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid #f0f0f0; }
+    .item .d { font-weight:500; } .item .s { font-size:12px; color:var(--muted); }
+    .item .a { font-weight:600; white-space:nowrap; text-align:right; }
+    .del { background:none; border:0; color:var(--err); font-size:12px; cursor:pointer; padding:2px 0; }
+    .empty { color:var(--muted); font-size:14px; text-align:center; padding:12px; }
+  </style>
+</head>
+<body>
+  <header>🧾 7S – Nhập chi phí cửa hàng</header>
+  <main>
+    <section class="card">
+      <h2>Thêm khoản chi</h2>
+      <form id="f" autocomplete="off">
+        <div class="row">
+          <div><label>Ngày</label><input type="date" id="date" required></div>
+          <div><label>Thanh toán</label><select id="payment"></select></div>
+        </div>
+        <label>Danh mục</label>
+        <select id="category" required></select>
+        <label>Nội dung</label>
+        <input type="text" id="description" placeholder="VD: Nhập 20 thùng nước suối" required>
+        <label>Số tiền (VNĐ)</label>
+        <input type="text" id="amount" class="amount" inputmode="numeric" placeholder="0" required>
+        <div class="quick" id="quick"></div>
+        <div class="row">
+          <div><label>Người nhập</label><input type="text" id="enteredBy" placeholder="Tên"></div>
+          <div><label>Ghi chú</label><input type="text" id="note" placeholder="(không bắt buộc)"></div>
+        </div>
+        <button class="btn" id="submit" type="submit">Lưu chi phí</button>
+        <div class="msg" id="msg"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row" style="align-items:flex-end">
+        <div><h2 style="margin:0">Tổng chi trong tháng</h2><div class="total" id="total">–</div></div>
+        <div style="flex:0 0 150px"><input type="month" id="month"></div>
+      </div>
+      <div class="cats" id="cats" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card">
+      <h2>Danh sách chi phí</h2>
+      <div id="list"><div class="empty">Đang tải…</div></div>
+    </section>
+  </main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = n => Number(n || 0).toLocaleString('vi-VN') + ' đ';
+  const pad = n => String(n).padStart(2, '0');
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function msg(text, cls) { const m = $('msg'); m.textContent = text; m.className = 'msg ' + (cls || ''); }
+
+  function call(fn, ...args) {
+    return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+  }
+
+  // Định dạng số tiền khi gõ
+  $('amount').addEventListener('input', e => {
+    const digits = e.target.value.replace(/\D/g, '');
+    e.target.value = digits ? Number(digits).toLocaleString('vi-VN') : '';
+  });
+  ['10000','50000','100000','500000','1000000'].forEach(v => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = '+' + Number(v).toLocaleString('vi-VN');
+    b.onclick = () => {
+      const cur = Number($('amount').value.replace(/\D/g, '')) || 0;
+      $('amount').value = (cur + Number(v)).toLocaleString('vi-VN');
+    };
+    $('quick').appendChild(b);
+  });
+
+  $('enteredBy').value = localStorage.getItem('7s_enteredBy') || '';
+
+  async function init() {
+    $('date').value = today();
+    $('month').value = today().slice(0, 7);
+    try {
+      const cfg = await call('getConfig');
+      $('category').innerHTML = '<option value="">-- Chọn danh mục --</option>' +
+        cfg.categories.map(c => `<option>${esc(c)}</option>`).join('');
+      $('payment').innerHTML = cfg.paymentMethods.map(p => `<option>${esc(p)}</option>`).join('');
+    } catch (e) { msg('Lỗi tải cấu hình: ' + e.message, 'err'); }
+    load();
+  }
+
+  async function load() {
+    $('list').innerHTML = '<div class="empty">Đang tải…</div>';
+    try {
+      const r = await call('getExpenses', $('month').value);
+      $('total').textContent = fmt(r.total);
+      const cats = Object.entries(r.byCategory).sort((a, b) => b[1] - a[1]);
+      $('cats').innerHTML = cats.map(([k, v]) => `<div><span>${esc(k)}</span><b>${fmt(v)}</b></div>`).join('');
+      $('list').innerHTML = r.items.length ? r.items.map(it => {
+        const [y, m, d] = it.date.split('-');
+        return `<div class="item">
+          <div><div class="d">${esc(it.description)}</div>
+            <div class="s">${d}/${m}/${y} · ${esc(it.category)} · ${esc(it.payment)}${it.enteredBy ? ' · ' + esc(it.enteredBy) : ''}${it.note ? ' · ' + esc(it.note) : ''}</div></div>
+          <div><div class="a">${fmt(it.amount)}</div>
+            <button class="del" data-id="${esc(it.id)}">Xoá</button></div>
+        </div>`;
+      }).join('') : '<div class="empty">Chưa có khoản chi nào trong tháng này.</div>';
+    } catch (e) {
+      $('list').innerHTML = `<div class="empty" style="color:var(--err)">Lỗi: ${esc(e.message)}</div>`;
+    }
+  }
+
+  $('month').addEventListener('change', load);
+
+  $('list').addEventListener('click', async e => {
+    const id = e.target.dataset && e.target.dataset.id;
+    if (!id || !confirm('Xoá khoản chi này?')) return;
+    e.target.disabled = true;
+    try { await call('deleteExpense', id); load(); }
+    catch (err) { alert('Lỗi: ' + err.message); e.target.disabled = false; }
+  });
+
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = {
+      date: $('date').value, category: $('category').value, description: $('description').value,
+      amount: $('amount').value, payment: $('payment').value,
+      enteredBy: $('enteredBy').value, note: $('note').value
+    };
+    $('submit').disabled = true; msg('Đang lưu…');
+    try {
+      await call('addExpense', data);
+      localStorage.setItem('7s_enteredBy', data.enteredBy);
+      msg('✔ Đã lưu ' + fmt(data.amount.replace(/\D/g, '')) + ' – ' + data.description, 'ok');
+      $('description').value = ''; $('amount').value = ''; $('note').value = '';
+      $('description').focus();
+      if (data.date.slice(0, 7) === $('month').value) load();
+    } catch (err) {
+      msg('Lỗi: ' + err.message, 'err');
+    } finally { $('submit').disabled = false; }
+  });
+
+  init();
+</script>
+</body>
+</html>
