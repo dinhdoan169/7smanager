@@ -47,11 +47,7 @@ function doPost(e) {
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.action) return api_(e.parameter);
-  return HtmlService.createTemplateFromFile('Index')
-    .evaluate()
-    .setTitle('7S – Nhập chi phí')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return json_({ ok: true, message: 'Máy chủ Chi phí 7S đang chạy. Dán URL này vào app.' });
 }
 
 function getSheet_() {

@@ -8,7 +8,7 @@ Có 2 phần:
 | Thư mục / file | Là gì |
 |---|---|
 | `docs/` | **App PWA** (cài lên màn hình chính điện thoại, mở được cả khi mất mạng), chạy trên GitHub Pages |
-| `Code.gs`, `Index.html`, `appsscript.json` | **Google Apps Script**: vừa là máy chủ (API) cho PWA ghi vào Sheet, vừa có giao diện web riêng |
+| `Code.gs` | **Google Apps Script**: máy chủ (API) để app ghi vào Sheet |
 
 ## Tính năng
 - Nhập khoản chi: số tiền (tự định dạng, nút cộng nhanh), nội dung, ngày, danh mục, thanh toán, người nhập, ghi chú.
@@ -23,7 +23,7 @@ Có 2 phần:
 ## Bước 1 – Cài máy chủ Apps Script (làm 1 lần)
 1. Mở Google Sheet → **Tiện ích mở rộng → Apps Script**.
 2. Dán toàn bộ [`Code.gs`](Code.gs) vào file `Code.gs`.
-3. Bấm **+ → HTML**, đặt tên `Index`, dán nội dung [`Index.html`](Index.html). Bấm **Lưu**.
+3. Bấm **Lưu**.
 4. **Triển khai → Tùy chọn triển khai mới → Ứng dụng web**:
    - *Thực thi với tư cách*: **Tôi**
    - *Người có quyền truy cập*: **Bất kỳ ai** (bắt buộc để PWA gọi được)
