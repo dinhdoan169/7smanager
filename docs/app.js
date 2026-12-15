@@ -28,7 +28,7 @@
         body: JSON.stringify({ action, ...payload }),
         redirect: 'follow'
       });
-    } catch (e) { throw new NetErr('Không có mạng hoặc không gọi được máy chủ.'); }
+    } catch (e) { throw new NetErr(navigator.onLine ? 'Không gọi được máy chủ Apps Script — kiểm tra phần "Người có quyền truy cập" phải là "Bất kỳ ai".' : 'Không có mạng.'); }
     let j;
     try { j = await res.json(); } catch (e) { throw new Error('Phản hồi không hợp lệ — kiểm tra URL Apps Script và quyền truy cập "Bất kỳ ai".'); }
     if (!j.ok) throw new Error(j.error || 'Lỗi không xác định.');
