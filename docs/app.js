@@ -16,7 +16,9 @@
     set(k, v) { try { localStorage.setItem('7s_' + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }
   };
 
-  let cfg = store.get('cfg', { url: '' });
+  const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbx7vN759TksM2vK2YPAxMCVxgt3Uromd6XZOUQx9MIl8oc1oKJHmQ4C97bB6_OBNOZxqQ/exec';
+  let cfg = store.get('cfg', null) || { url: DEFAULT_URL };
+  if (!cfg.url) cfg = { url: DEFAULT_URL };
 
   /* ---------- API ---------- */
   class NetErr extends Error {}
