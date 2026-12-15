@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chi phí 7S</title>
+<meta name="description" content="Ứng dụng nhập chi phí cửa hàng 7S, lưu vào Google Sheet.">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chi phí 7S">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <h1>Chi phí 7S</h1>
+    <span id="net" class="pill" hidden>Ngoại tuyến</span>
+    <button id="openSettings" class="icon" aria-label="Cài đặt" title="Cài đặt">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="setup" hidden>
+    <h2>Kết nối Google Sheet</h2>
+    <p class="note">Dán URL ứng dụng web Apps Script (kết thúc bằng <code>/exec</code>) và mã PIN bạn đặt trong <code>Code.gs</code>. Xem hướng dẫn trong README.</p>
+    <form id="setupForm">
+      <label for="apiUrl">URL Apps Script</label>
+      <input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" required>
+      <label for="apiKey">Mã PIN</label>
+      <input id="apiKey" type="password" autocomplete="off" required>
+      <button class="primary" type="submit">Kết nối</button>
+      <button class="ghost" type="button" id="cancelSetup">Huỷ</button>
+      <div class="msg" id="setupMsg" role="status"></div>
+    </form>
+  </section>
+
+  <div id="app" class="grid">
+    <section>
+      <h2>Thêm khoản chi</h2>
+      <form id="f" autocomplete="off">
+        <label for="amount">Số tiền (đ)</label>
+        <input id="amount" inputmode="numeric" placeholder="0" required>
+        <div class="chips" id="chips"></div>
+        <label for="desc">Nội dung</label>
+        <input id="desc" placeholder="VD: Nhập 20 thùng nước suối" required>
+        <div class="two">
+          <div><label for="date">Ngày</label><input type="date" id="date" required></div>
+          <div><label for="cat">Danh mục</label><select id="cat" required></select></div>
+        </div>
+        <div class="two">
+          <div><label for="pay">Thanh toán</label><select id="pay"></select></div>
+          <div><label for="who">Người nhập</label><input id="who" placeholder="Tên"></div>
+        </div>
+        <label for="note">Ghi chú</label>
+        <input id="note" placeholder="Không bắt buộc">
+        <button class="primary" id="save" type="submit">Lưu chi phí</button>
+        <div class="msg" id="msg" role="status"></div>
+        <div class="queue" id="queue" hidden></div>
+      </form>
+    </section>
+
+    <section>
+      <div class="head"><h2>Tổng chi tháng</h2><input type="month" id="month" aria-label="Chọn tháng"></div>
+      <div class="big" id="total">–</div>
+      <div id="cats"></div>
+      <div class="head"><h2>Các khoản</h2><button class="ghost small" id="reload" type="button">Tải lại</button></div>
+      <div id="list"><div class="empty">Đang tải…</div></div>
+      <p class="note" id="fresh"></p>
+    </section>
+  </div>
+</main>
+
+<div id="dlg" class="dlg" role="dialog" aria-modal="true" hidden>
+  <div>
+    <p id="dlgText">Xoá khoản chi này?</p>
+    <div class="two"><button type="button" class="ghost" id="no">Huỷ</button><button type="button" class="danger" id="yes">Xoá</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

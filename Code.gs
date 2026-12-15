@@ -15,7 +15,46 @@ const CATEGORIES = [
 ];
 const PAYMENT_METHODS = ['Tiền mặt', 'Chuyển khoản', 'Thẻ', 'Ví điện tử'];
 
-function doGet() {
+/**
+ * Mã PIN dùng cho app PWA (GitHub Pages). BẮT BUỘC đổi thành mã riêng của bạn
+ * trước khi triển khai. Để trống = tắt API cho PWA.
+ */
+const API_KEY = '';
+
+/* ---------------- API JSON cho PWA ---------------- */
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function api_(p) {
+  try {
+    if (!API_KEY) throw new Error('Chưa đặt API_KEY trong Code.gs.');
+    if (String(p.key || '') !== API_KEY) throw new Error('Sai mã PIN.');
+    switch (p.action) {
+      case 'config': return json_({ ok: true, data: getConfig() });
+      case 'list':   return json_({ ok: true, data: getExpenses(p.month) });
+      case 'add':    return json_(addExpense(p.data || {}));
+      case 'addMany':
+        return json_({ ok: true, ids: (p.items || []).map(function (it) { return addExpense(it).id; }) });
+      case 'delete': return json_(deleteExpense(p.id));
+      default: throw new Error('Hành động không hợp lệ.');
+    }
+  } catch (err) {
+    return json_({ ok: false, error: err.message });
+  }
+}
+
+/** POST body: JSON {key, action, data|items|id|month} (gửi dạng text/plain để tránh CORS preflight). */
+function doPost(e) {
+  let p = {};
+  try { p = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'Dữ liệu không hợp lệ.' }); }
+  return api_(p);
+}
+
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action) return api_(e.parameter);
   return HtmlService.createTemplateFromFile('Index')
     .evaluate()
     .setTitle('7S – Nhập chi phí')
@@ -50,7 +89,13 @@ function addExpense(data) {
   lock.waitLock(10000);
   try {
     const sh = getSheet_();
-    const id = 'CP' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') +
+    // PWA gửi sẵn mã (để đồng bộ offline không bị trùng): nếu mã đã có thì bỏ qua.
+    let id = /^CP[\w-]{6,40}$/.test(String(data.id || '')) ? String(data.id) : '';
+    if (id && sh.getLastRow() > 1 &&
+        sh.getRange(2, 1, sh.getLastRow() - 1, 1).createTextFinder(id).matchEntireCell(true).findNext()) {
+      return { ok: true, id: id, duplicate: true };
+    }
+    if (!id) id = 'CP' + Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss') +
                Math.floor(Math.random() * 90 + 10);
     const [y, m, d] = data.date.split('-').map(Number);
     const row = [
